@@ -15,7 +15,10 @@
     <string name="category_audio">Audio</string>
     <string name="category_computers">Computers</string>
     <string name="equipment_section">Equipment</string>
-    <string name="equipment_label">EQUIPMENT</string>
+    <plurals name="items_count">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
 
     <!-- Details -->
     <string name="details_title">Equipment Details</string>

@@ -17,6 +17,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -28,9 +29,11 @@ fun HomeScreen(onEquipmentClick: () -> Unit, onProfileClick: () -> Unit) {
     var searchText by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf("Cameras") }
 
-    // filter the list from what the user types in the search
-    val visibleItems = sampleEquipment.filter {
-        it.name.contains(searchText, ignoreCase = true)
+    // Keep only items in the chosen category that also match the search text.
+    // Both filters are applied together, so the count below always matches.
+    val visibleItems = sampleEquipment.filter { item ->
+        item.category == selectedCategory &&
+            item.name.contains(searchText, ignoreCase = true)
     }
 
     val categories = listOf(
@@ -135,7 +138,11 @@ fun HomeScreen(onEquipmentClick: () -> Unit, onProfileClick: () -> Unit) {
                 color = DarkText,
                 modifier = Modifier.weight(1f)
             )
-            Text("${visibleItems.size} items", color = MutedText, fontSize = 13.sp)
+            Text(
+                pluralStringResource(R.plurals.items_count, visibleItems.size, visibleItems.size),
+                color = MutedText,
+                fontSize = 13.sp
+            )
         }
 
         Spacer(Modifier.height(12.dp))
@@ -167,8 +174,9 @@ fun EquipmentCard(item: Equipment, onClick: () -> Unit) {
             Spacer(Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(item.name, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = DarkText)
+                // Show the item's category under its name.
                 Text(
-                    stringResource(R.string.equipment_label),
+                    item.category,
                     fontSize = 13.sp,
                     color = MutedText
                 )
