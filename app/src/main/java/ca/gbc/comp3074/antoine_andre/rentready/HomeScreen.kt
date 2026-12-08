@@ -6,6 +6,9 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -20,6 +23,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -27,6 +32,8 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun HomeScreen(
     equipment: List<Equipment>,
+    isGrid: Boolean,
+    onToggleGrid: () -> Unit,
     onEquipmentClick: (Equipment) -> Unit,
     onProfileClick: () -> Unit
 ) {
@@ -151,23 +158,45 @@ fun HomeScreen(
                 color = MutedText,
                 fontSize = 13.sp
             )
+            // Switches between the list and the two-column grid.
+            TextButton(
+                onClick = onToggleGrid,
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+            ) {
+                Text(
+                    stringResource(if (isGrid) R.string.view_list else R.string.view_grid),
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = DarkText
+                )
+            }
         }
 
         Spacer(Modifier.height(12.dp))
 
-        //  list of equipment cards
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (visibleItems.isEmpty()) {
-                item {
-                    Text(
-                        stringResource(R.string.no_equipment),
-                        color = MutedText,
-                        fontSize = 15.sp
-                    )
+        if (visibleItems.isEmpty()) {
+            Text(
+                stringResource(R.string.no_equipment),
+                color = MutedText,
+                fontSize = 15.sp
+            )
+        } else if (isGrid) {
+            // Two-column grid with a compact card.
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                gridItems(visibleItems, key = { it.id }) { item ->
+                    GridEquipmentCard(item, onClick = { onEquipmentClick(item) })
                 }
             }
-            items(visibleItems, key = { it.id }) { item ->
-                EquipmentCard(item, onClick = { onEquipmentClick(item) })
+        } else {
+            // Full-width list cards.
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                items(visibleItems, key = { it.id }) { item ->
+                    EquipmentCard(item, onClick = { onEquipmentClick(item) })
+                }
             }
         }
     }
@@ -198,6 +227,41 @@ fun EquipmentCard(item: Equipment, onClick: () -> Unit) {
                     color = MutedText
                 )
             }
+            StatusPill(item.status, reserved = item.status == "Reserved")
+        }
+    }
+}
+
+// Compact card used by the two-column grid.
+@Composable
+fun GridEquipmentCard(item: Equipment, onClick: () -> Unit) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick() },
+        shape = RoundedCornerShape(6.dp),
+        colors = CardDefaults.cardColors(containerColor = CardWhite),
+        border = BorderStroke(1.5.dp, BorderDark)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            ImagePlaceholder(item.emoji, 64)
+            Spacer(Modifier.height(8.dp))
+            Text(
+                item.name,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold,
+                color = DarkText,
+                maxLines = 2,
+                textAlign = TextAlign.Center,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(item.category, fontSize = 12.sp, color = MutedText)
+            Spacer(Modifier.height(6.dp))
             StatusPill(item.status, reserved = item.status == "Reserved")
         }
     }

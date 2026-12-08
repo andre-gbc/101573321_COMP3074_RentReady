@@ -91,6 +91,77 @@ object RealmProvider {
             .sortedBy { it.startDate }
     }
 
+    // Active rentals are joined with their equipment, just like reservations.
+    fun loadRentals(): List<Rental> {
+        val realm = getRealm()
+
+        val equipmentById = realm.query<EquipmentEntity>().find()
+            .associate { it.id to (it.name to it.emoji) }
+
+        return realm.query<RentalEntity>().find()
+            .map { entity ->
+                val equipment = equipmentById[entity.equipmentId]
+                Rental(
+                    id = entity.id,
+                    equipmentId = entity.equipmentId,
+                    name = equipment?.first ?: "",
+                    emoji = equipment?.second ?: "📦",
+                    startDate = entity.startDate,
+                    endDate = entity.endDate
+                )
+            }
+            .sortedBy { it.startDate }
+    }
+
+    // Move a reservation into the rentals list in one transaction.
+    // The equipment stays Reserved while it is out on loan.
+    // Returns true when the reservation was found and moved.
+    fun pickUpReservation(reservationId: String): Boolean {
+        val realm = getRealm()
+        var pickedUp = false
+
+        realm.writeBlocking {
+            val reservation = query<ReservationEntity>("id == $0", reservationId)
+                .first()
+                .find() ?: return@writeBlocking
+
+            copyToRealm(
+                RentalEntity().apply {
+                    id = "rental-${System.currentTimeMillis()}"
+                    equipmentId = reservation.equipmentId
+                    startDate = reservation.startDate
+                    endDate = reservation.endDate
+                }
+            )
+
+            // The reservation is no longer needed once the rental exists.
+            delete(reservation)
+            pickedUp = true
+        }
+
+        return pickedUp
+    }
+
+    // Delete a rental and make its equipment available again in one transaction.
+    fun returnRental(rentalId: String) {
+        val realm = getRealm()
+
+        realm.writeBlocking {
+            val rental = query<RentalEntity>("id == $0", rentalId)
+                .first()
+                .find() ?: return@writeBlocking
+
+            val equipment = query<EquipmentEntity>("id == $0", rental.equipmentId)
+                .first()
+                .find()
+
+            delete(rental)
+            if (equipment != null) {
+                equipment.status = "Available"
+            }
+        }
+    }
+
     // Save a reservation and mark the equipment Reserved in one transaction.
     // Returns true when the reservation was saved.
     fun reserve(equipmentId: String, startDate: String, endDate: String): Boolean {

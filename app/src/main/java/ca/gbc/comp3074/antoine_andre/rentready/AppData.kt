@@ -35,6 +35,16 @@ data class Reservation(
     val endDate: String
 )
 
+// Plain version of an active rental, used by the screens.
+data class Rental(
+    val id: String,
+    val equipmentId: String,
+    val name: String,
+    val emoji: String,
+    val startDate: String,
+    val endDate: String
+)
+
 // Sample catalogue: 10 items spread across the three categories.
 // This list is only used to fill the database on the very first launch.
 val sampleEquipment = listOf(
@@ -159,4 +169,4 @@ fun formatChipDate(iso: String): String =
 fun formatDateRange(startIso: String, endIso: String): String =
     "${formatIsoDate(startIso)} – ${formatIsoDate(endIso)}"
 
-enum class Screen { HOME, DETAILS, RESERVATIONS, RENTALS, PROFILE }
+enum class Screen { LOGIN, HOME, DETAILS, RESERVATIONS, RENTALS, PROFILE, EDIT_PROFILE }

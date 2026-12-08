@@ -1,6 +1,5 @@
 package ca.gbc.comp3074.antoine_andre.rentready
 
-import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -14,18 +13,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-// Profile (placeholder)
+// Profile: shows the name and email saved with SharedPreferences.
 @Composable
-fun ProfileScreen() {
-    val context = LocalContext.current
-    val logoutMessage = stringResource(R.string.toast_logged_out)
-
+fun ProfileScreen(
+    name: String,
+    email: String,
+    onEdit: () -> Unit,
+    onLogout: () -> Unit
+) {
     Column(modifier = Modifier.fillMaxSize()) {
         Text(
             stringResource(R.string.profile_title),
@@ -57,7 +57,7 @@ fun ProfileScreen() {
 
             Spacer(Modifier.height(16.dp))
 
-            // sample account information
+            // Saved account information
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(6.dp),
@@ -65,18 +65,33 @@ fun ProfileScreen() {
                 border = BorderStroke(1.5.dp, BorderDark)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text(stringResource(R.string.profile_name), fontWeight = FontWeight.Bold, color = DarkText)
+                    Text(
+                        stringResource(R.string.profile_name_label),
+                        fontWeight = FontWeight.Bold,
+                        color = DarkText
+                    )
                     Spacer(Modifier.height(6.dp))
-                    Text(stringResource(R.string.profile_email), color = MutedText)
+                    Text(name, color = MutedText)
+
+                    Spacer(Modifier.height(14.dp))
+                    HorizontalDivider(color = AccentGray)
+                    Spacer(Modifier.height(14.dp))
+
+                    Text(
+                        stringResource(R.string.profile_email_label),
+                        fontWeight = FontWeight.Bold,
+                        color = DarkText
+                    )
                     Spacer(Modifier.height(6.dp))
-                    Text(stringResource(R.string.profile_student_id), color = MutedText)
+                    Text(email, color = MutedText)
                 }
             }
 
             Spacer(Modifier.height(24.dp))
 
+            // Edit opens the same form used for the first sign-in.
             Button(
-                onClick = { Toast.makeText(context, logoutMessage, Toast.LENGTH_SHORT).show() },
+                onClick = onEdit,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(54.dp),
@@ -86,7 +101,32 @@ fun ProfileScreen() {
                     contentColor = Color.White
                 )
             ) {
-                Text(stringResource(R.string.logout_button), fontSize = 18.sp, letterSpacing = 2.sp)
+                Text(
+                    stringResource(R.string.edit_button),
+                    fontSize = 18.sp,
+                    letterSpacing = 2.sp
+                )
+            }
+
+            Spacer(Modifier.height(12.dp))
+
+            OutlinedButton(
+                onClick = onLogout,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(54.dp),
+                shape = RoundedCornerShape(6.dp),
+                border = BorderStroke(2.dp, BorderDark),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    containerColor = CardWhite,
+                    contentColor = DarkText
+                )
+            ) {
+                Text(
+                    stringResource(R.string.logout_button),
+                    fontSize = 18.sp,
+                    letterSpacing = 2.sp
+                )
             }
         }
     }

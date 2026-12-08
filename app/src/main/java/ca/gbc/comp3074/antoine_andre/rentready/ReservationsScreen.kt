@@ -14,6 +14,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -24,6 +25,7 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun ReservationsScreen(
     reservations: List<Reservation>,
+    onPickUp: (Reservation) -> Unit,
     onCancel: (Reservation) -> Unit
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
@@ -87,6 +89,7 @@ fun ReservationsScreen(
                     items(reservations, key = { it.id }) { reservation ->
                         ReservationCard(
                             reservation = reservation,
+                            onPickUp = { onPickUp(reservation) },
                             onCancel = { onCancel(reservation) }
                         )
                     }
@@ -114,7 +117,7 @@ fun ReservationsScreen(
 }
 
 @Composable
-fun ReservationCard(reservation: Reservation, onCancel: () -> Unit) {
+fun ReservationCard(reservation: Reservation, onPickUp: () -> Unit, onCancel: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(4.dp),
@@ -168,23 +171,44 @@ fun ReservationCard(reservation: Reservation, onCancel: () -> Unit) {
 
             Spacer(Modifier.height(14.dp))
 
-            OutlinedButton(
-                onClick = onCancel,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp),
-                shape = RoundedCornerShape(2.dp),
-                border = BorderStroke(2.dp, BorderDark),
-                colors = ButtonDefaults.outlinedButtonColors(
-                    containerColor = CardWhite,
-                    contentColor = DarkText
-                )
-            ) {
-                Text(
-                    stringResource(R.string.cancel_button),
-                    fontSize = 18.sp,
-                    letterSpacing = 2.sp
-                )
+            // Pick up moves the reservation to Rentals. Cancel deletes it.
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Button(
+                    onClick = onPickUp,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(50.dp),
+                    shape = RoundedCornerShape(2.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = DarkText,
+                        contentColor = Color.White
+                    )
+                ) {
+                    Text(
+                        stringResource(R.string.pick_up_button),
+                        fontSize = 16.sp,
+                        letterSpacing = 1.sp
+                    )
+                }
+
+                OutlinedButton(
+                    onClick = onCancel,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(50.dp),
+                    shape = RoundedCornerShape(2.dp),
+                    border = BorderStroke(2.dp, BorderDark),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = CardWhite,
+                        contentColor = DarkText
+                    )
+                ) {
+                    Text(
+                        stringResource(R.string.cancel_button),
+                        fontSize = 16.sp,
+                        letterSpacing = 1.sp
+                    )
+                }
             }
         }
     }
