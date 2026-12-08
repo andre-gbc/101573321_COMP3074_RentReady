@@ -1,6 +1,5 @@
 package ca.gbc.comp3074.antoine_andre.rentready
 
-import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -15,19 +14,18 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-// Reservations
+// Reservations: reads the list that RentReadyApp loaded from the database.
 @Composable
-fun ReservationsScreen(reservations: MutableList<Reservation>) {
-    val context = LocalContext.current
-    val cancelledMessage = stringResource(R.string.toast_reservation_cancelled)
-
+fun ReservationsScreen(
+    reservations: List<Reservation>,
+    onCancel: (Reservation) -> Unit
+) {
     Column(modifier = Modifier.fillMaxSize()) {
         // Header
         Column(modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 16.dp)) {
@@ -47,7 +45,7 @@ fun ReservationsScreen(reservations: MutableList<Reservation>) {
         HorizontalDivider(thickness = 1.5.dp, color = BorderDark)
 
         Column(modifier = Modifier.padding(20.dp)) {
-            // title + count badge
+            // Title + count badge
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
@@ -70,31 +68,44 @@ fun ReservationsScreen(reservations: MutableList<Reservation>) {
 
             Spacer(Modifier.height(14.dp))
 
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                items(reservations) { reservation ->
-                    ReservationCard(
-                        reservation = reservation,
-                        onCancel = {
-                            reservations.remove(reservation)
-                            Toast.makeText(context, cancelledMessage, Toast.LENGTH_SHORT).show()
-                        }
+            if (reservations.isEmpty()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .border(1.dp, MutedText)
+                        .padding(24.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        stringResource(R.string.reservations_empty),
+                        color = MutedText,
+                        textAlign = TextAlign.Center
                     )
                 }
-
-                // hint box at the bottom of the list
-                item {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .border(1.dp, MutedText)
-                            .padding(20.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            stringResource(R.string.reservations_hint),
-                            color = MutedText,
-                            textAlign = TextAlign.Center
+            } else {
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    items(reservations, key = { it.id }) { reservation ->
+                        ReservationCard(
+                            reservation = reservation,
+                            onCancel = { onCancel(reservation) }
                         )
+                    }
+
+                    // Hint box at the bottom of the list.
+                    item {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .border(1.dp, MutedText)
+                                .padding(20.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                stringResource(R.string.reservations_hint),
+                                color = MutedText,
+                                textAlign = TextAlign.Center
+                            )
+                        }
                     }
                 }
             }
@@ -130,7 +141,10 @@ fun ReservationCard(reservation: Reservation, onCancel: () -> Unit) {
                             modifier = Modifier.size(20.dp)
                         )
                         Spacer(Modifier.width(8.dp))
-                        Text(reservation.dates, color = MutedText)
+                        Text(
+                            formatDateRange(reservation.startDate, reservation.endDate),
+                            color = MutedText
+                        )
                     }
                     Spacer(Modifier.height(6.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -141,6 +155,7 @@ fun ReservationCard(reservation: Reservation, onCancel: () -> Unit) {
                         )
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.status_label), fontSize = 13.sp, color = DarkText)
+                        Spacer(Modifier.width(4.dp))
                         Text(
                             stringResource(R.string.status_reserved),
                             fontSize = 13.sp,

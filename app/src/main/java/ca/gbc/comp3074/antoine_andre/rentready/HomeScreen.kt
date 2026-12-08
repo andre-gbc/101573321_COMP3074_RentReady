@@ -25,13 +25,17 @@ import androidx.compose.ui.unit.sp
 
 // 1. Home / Equipment Catalogue
 @Composable
-fun HomeScreen(onEquipmentClick: () -> Unit, onProfileClick: () -> Unit) {
+fun HomeScreen(
+    equipment: List<Equipment>,
+    onEquipmentClick: (Equipment) -> Unit,
+    onProfileClick: () -> Unit
+) {
     var searchText by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf("Cameras") }
 
     // Keep only items in the chosen category that also match the search text.
     // Both filters are applied together, so the count below always matches.
-    val visibleItems = sampleEquipment.filter { item ->
+    val visibleItems = equipment.filter { item ->
         item.category == selectedCategory &&
             item.name.contains(searchText, ignoreCase = true)
     }
@@ -75,7 +79,11 @@ fun HomeScreen(onEquipmentClick: () -> Unit, onProfileClick: () -> Unit) {
                     .background(AccentGray, CircleShape)
                     .border(1.5.dp, BorderDark, CircleShape)
             ) {
-                Icon(Icons.Default.AccountCircle, contentDescription = "Profile", tint = DarkText)
+                Icon(
+                    Icons.Default.AccountCircle,
+                    contentDescription = stringResource(R.string.cd_profile),
+                    tint = DarkText
+                )
             }
         }
 
@@ -149,8 +157,17 @@ fun HomeScreen(onEquipmentClick: () -> Unit, onProfileClick: () -> Unit) {
 
         //  list of equipment cards
         LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            items(visibleItems) { item ->
-                EquipmentCard(item, onClick = onEquipmentClick)
+            if (visibleItems.isEmpty()) {
+                item {
+                    Text(
+                        stringResource(R.string.no_equipment),
+                        color = MutedText,
+                        fontSize = 15.sp
+                    )
+                }
+            }
+            items(visibleItems, key = { it.id }) { item ->
+                EquipmentCard(item, onClick = { onEquipmentClick(item) })
             }
         }
     }

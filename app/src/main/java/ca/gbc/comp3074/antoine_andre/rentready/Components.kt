@@ -1,5 +1,6 @@
 package ca.gbc.comp3074.antoine_andre.rentready
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -13,6 +14,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -80,5 +82,38 @@ fun StatusPill(text: String, reserved: Boolean) {
             .padding(horizontal = 12.dp, vertical = 4.dp)
     ) {
         Text(text, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = DarkText)
+    }
+}
+
+// A small selected / not selected button used for dates and rental length.
+@Composable
+fun ChoiceChip(selected: Boolean, label: String, onClick: () -> Unit) {
+    val padding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
+
+    if (selected) {
+        Button(
+            onClick = onClick,
+            contentPadding = padding,
+            shape = RoundedCornerShape(50),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = DarkText,
+                contentColor = Color.White
+            )
+        ) {
+            Text(label, fontSize = 13.sp, maxLines = 1)
+        }
+    } else {
+        OutlinedButton(
+            onClick = onClick,
+            contentPadding = padding,
+            shape = RoundedCornerShape(50),
+            border = BorderStroke(1.dp, BorderDark),
+            colors = ButtonDefaults.outlinedButtonColors(
+                containerColor = CardWhite,
+                contentColor = DarkText
+            )
+        ) {
+            Text(label, fontSize = 13.sp, maxLines = 1)
+        }
     }
 }
