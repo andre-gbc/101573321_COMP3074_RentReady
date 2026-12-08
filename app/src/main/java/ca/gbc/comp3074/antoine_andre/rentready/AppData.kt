@@ -16,7 +16,6 @@ data class Equipment(
     val name: String,
     val description: String,
     val category: String,
-    val image: String,
     val condition: String,
     val status: String
 ) {
@@ -30,6 +29,10 @@ data class Equipment(
             "Lab Equipment" -> "🔬"
             else -> "📦"
         }
+}
+
+fun displayStatus(status: String): String {
+    return status.replace("_", " ").replaceFirstChar { it.uppercase() }
 }
 
 data class Reservation(val name: String, val dates: String, val emoji: String)

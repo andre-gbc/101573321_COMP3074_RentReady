@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.sp
 fun HomeScreen(
     localNetworkGranted: Boolean,
     onRequestPermission: () -> Unit,
-    onEquipmentClick: () -> Unit,
+    onEquipmentClick: (Equipment) -> Unit,
     onProfileClick: () -> Unit
 ) {
     var searchText by remember { mutableStateOf("") }
@@ -41,12 +41,7 @@ fun HomeScreen(
 
     // Load only after local network permission has been granted.
     LaunchedEffect(localNetworkGranted, retryCount) {
-        if (!localNetworkGranted) {
-            equipment = emptyList()
-            isLoading = false
-            loadFailed = false
-            return@LaunchedEffect
-        }
+        if (!localNetworkGranted) return@LaunchedEffect
 
         isLoading = true
         loadFailed = false
@@ -182,7 +177,20 @@ fun HomeScreen(
             }
 
             isLoading -> {
-                LoadingEquipment()
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    CircularProgressIndicator(color = DarkText)
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        stringResource(R.string.loading_equipment),
+                        color = MutedText,
+                        fontSize = 14.sp
+                    )
+                }
             }
 
             loadFailed -> {
@@ -196,25 +204,11 @@ fun HomeScreen(
             else -> {
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     items(visibleItems, key = { it.id }) { item ->
-                        EquipmentCard(item, onClick = onEquipmentClick)
+                        EquipmentCard(item, onClick = { onEquipmentClick(item) })
                     }
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun LoadingEquipment() {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        CircularProgressIndicator(color = DarkText)
-        Spacer(Modifier.height(12.dp))
-        Text(stringResource(R.string.loading_equipment), color = MutedText, fontSize = 14.sp)
     }
 }
 
@@ -237,10 +231,6 @@ private fun MessageWithButton(message: String, buttonText: String, onClick: () -
             Text(buttonText)
         }
     }
-}
-
-private fun displayStatus(status: String): String {
-    return status.replace("_", " ").replaceFirstChar { it.uppercase() }
 }
 
 @Composable

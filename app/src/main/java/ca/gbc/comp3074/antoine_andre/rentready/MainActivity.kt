@@ -39,6 +39,7 @@ class MainActivity : ComponentActivity() {
 fun RentReadyApp() {
     val context = LocalContext.current
     var currentScreen by remember { mutableStateOf(Screen.HOME) }
+    var selectedEquipment by remember { mutableStateOf<Equipment?>(null) }
     var localNetworkGranted by remember {
         mutableStateOf(hasLocalNetworkAccess(context))
     }
@@ -56,11 +57,6 @@ fun RentReadyApp() {
             hasRequestedPermission = true
             permissionLauncher.launch(Manifest.permission.ACCESS_LOCAL_NETWORK)
         }
-    }
-
-    val requestLocalNetworkPermission = {
-        hasRequestedPermission = true
-        permissionLauncher.launch(Manifest.permission.ACCESS_LOCAL_NETWORK)
     }
 
     // reservation list here so "cancel" can remove items
@@ -88,12 +84,22 @@ fun RentReadyApp() {
             when (currentScreen) {
                 Screen.HOME -> HomeScreen(
                     localNetworkGranted = localNetworkGranted,
-                    onRequestPermission = requestLocalNetworkPermission,
-                    onEquipmentClick = { currentScreen = Screen.DETAILS },
+                    onRequestPermission = {
+                        hasRequestedPermission = true
+                        permissionLauncher.launch(Manifest.permission.ACCESS_LOCAL_NETWORK)
+                    },
+                    onEquipmentClick = { equipment ->
+                        selectedEquipment = equipment
+                        currentScreen = Screen.DETAILS
+                    },
                     onProfileClick = { currentScreen = Screen.PROFILE }
                 )
                 Screen.DETAILS -> DetailsScreen(
-                    onBack = { currentScreen = Screen.HOME }
+                    equipment = selectedEquipment,
+                    onBack = {
+                        selectedEquipment = null
+                        currentScreen = Screen.HOME
+                    }
                 )
                 Screen.RESERVATIONS -> ReservationsScreen(reservations)
                 Screen.RENTALS -> RentalsScreen()

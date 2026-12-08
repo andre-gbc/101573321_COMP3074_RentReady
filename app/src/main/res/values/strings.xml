@@ -25,11 +25,10 @@
     <!-- Details -->
     <string name="details_title">Equipment Details</string>
     <string name="equipment_image">EQUIPMENT IMAGE</string>
-    <string name="details_category">CAMERAS</string>
-    <string name="details_name">Mirrorless Camera</string>
-    <string name="status_available">Available</string>
     <string name="details_description_label">DESCRIPTION</string>
-    <string name="details_description">Lightweight camera for student projects.</string>
+    <string name="details_condition_label">CONDITION</string>
+    <string name="no_equipment_selected">No equipment selected.</string>
+    <string name="back_to_home">BACK TO HOME</string>
     <string name="rental_information">RENTAL INFORMATION</string>
     <string name="select_dates">Select dates on the next step</string>
     <string name="reserve_button">RESERVE</string>
@@ -56,11 +55,4 @@
     <string name="profile_student_id">Student ID: 100000000</string>
     <string name="logout_button">LOGOUT</string>
     <string name="toast_logged_out">Logged out</string>
-    <string name="title_activity_app_data">AppData</string>
-    <string name="title_activity_components">Components</string>
-    <string name="title_activity_home_screen">HomeScreen</string>
-    <string name="title_activity_details_screen">DetailsScreen</string>
-    <string name="title_activity_reservations_screen">ReservationsScreen</string>
-    <string name="title_activity_rentals_screen">RentalsScreen</string>
-    <string name="title_activity_profile_screen">ProfileScreen</string>
 </resources>
