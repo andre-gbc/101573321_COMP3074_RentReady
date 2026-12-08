@@ -4,12 +4,14 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -38,16 +40,17 @@ fun HomeScreen(
     onProfileClick: () -> Unit
 ) {
     var searchText by remember { mutableStateOf("") }
-    var selectedCategory by remember { mutableStateOf("Cameras") }
+    var selectedCategory by remember { mutableStateOf("All") }
 
     // Keep only items in the chosen category that also match the search text.
-    // Both filters are applied together, so the count below always matches.
+    // "All" skips the category check and shows every item.
     val visibleItems = equipment.filter { item ->
-        item.category == selectedCategory &&
+        (selectedCategory == "All" || item.category == selectedCategory) &&
             item.name.contains(searchText, ignoreCase = true)
     }
 
     val categories = listOf(
+        "All" to R.string.category_all,
         "Cameras" to R.string.category_cameras,
         "Audio" to R.string.category_audio,
         "Computers" to R.string.category_computers
@@ -115,26 +118,37 @@ fun HomeScreen(
 
         Spacer(Modifier.height(16.dp))
 
-        // Category filter buttons
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // Category filter buttons. They scroll sideways on narrow screens.
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             categories.forEach { (key, labelRes) ->
+                val padding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+
                 if (selectedCategory == key) {
                     Button(
                         onClick = { selectedCategory = key },
+                        contentPadding = padding,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = DarkText,
                             contentColor = Color.White
                         )
-                    ) { Text(stringResource(labelRes)) }
+                    ) {
+                        Text(stringResource(labelRes), fontSize = 13.sp, maxLines = 1)
+                    }
                 } else {
                     OutlinedButton(
                         onClick = { selectedCategory = key },
+                        contentPadding = padding,
                         border = BorderStroke(1.dp, BorderDark),
                         colors = ButtonDefaults.outlinedButtonColors(
                             containerColor = CardWhite,
                             contentColor = DarkText
                         )
-                    ) { Text(stringResource(labelRes)) }
+                    ) {
+                        Text(stringResource(labelRes), fontSize = 13.sp, maxLines = 1)
+                    }
                 }
             }
         }

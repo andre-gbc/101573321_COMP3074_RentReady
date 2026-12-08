@@ -34,6 +34,10 @@ fun LoginScreen(
     // Both fields are required, so the button stays disabled until they are filled.
     val canSubmit = name.trim().isNotEmpty() && email.trim().isNotEmpty()
 
+    // Demo details that can be filled in with one tap.
+    val sampleName = stringResource(R.string.sample_name)
+    val sampleEmail = stringResource(R.string.sample_email)
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -119,6 +123,25 @@ fun LoginScreen(
         )
 
         Spacer(Modifier.height(24.dp))
+
+        // Fills the form with the sample account for quick demos.
+        if (!isEdit) {
+            TextButton(
+                onClick = {
+                    name = sampleName
+                    email = sampleEmail
+                },
+                contentPadding = PaddingValues(0.dp)
+            ) {
+                Text(
+                    stringResource(R.string.use_sample_account),
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = DarkText
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+        }
 
         Button(
             onClick = { onSubmit(name.trim(), email.trim()) },
