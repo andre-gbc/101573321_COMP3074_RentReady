@@ -87,11 +87,4 @@
     <string name="logout_button">LOGOUT</string>
     <string name="toast_logged_out">Logged out</string>
     <string name="toast_profile_saved">Profile saved</string>
-    <string name="title_activity_app_data">AppData</string>
-    <string name="title_activity_components">Components</string>
-    <string name="title_activity_home_screen">HomeScreen</string>
-    <string name="title_activity_details_screen">DetailsScreen</string>
-    <string name="title_activity_reservations_screen">ReservationsScreen</string>
-    <string name="title_activity_rentals_screen">RentalsScreen</string>
-    <string name="title_activity_profile_screen">ProfileScreen</string>
 </resources>
